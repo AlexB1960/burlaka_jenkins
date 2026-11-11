@@ -56,18 +56,7 @@ examples:
           {
             "message": "",
             "status": "OK",
-            "payload": {
-              "user": {
-                "id": "",
-                "login": "",
-                "email": "",
-                "fio": {
-                  "firstName": "",
-                  "lastName": "",
-                  "secondName": ""
-                }
-              }
-            }
+            "payload": {}
           }
 
 docs: |

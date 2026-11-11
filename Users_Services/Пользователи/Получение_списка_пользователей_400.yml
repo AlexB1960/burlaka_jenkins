@@ -64,8 +64,8 @@ examples:
             "status": "OK",
             "payload": {
               "page": 0,
-              "pageCount": 0,
-              "countOnPage": 0,
+              "totalPages": 0,
+              "pageSize": 0,
               "users": [
                 {
                   "id": "",
@@ -74,7 +74,7 @@ examples:
                   "fio": {
                     "firstName": "",
                     "lastName": "",
-                    "secondName": ""
+                    "middleName": ""
                   }
                 }
               ]
@@ -90,5 +90,5 @@ docs: |
 
   Ответы:
   - 200 — страница пользователей: в payload список users, номер запрошенной страницы page,
-  общее количество страниц pageCount и размер страницы countOnPage.
+  общее количество страниц totalPages и размер страницы pageSize.
   - 400 — page меньше 1.

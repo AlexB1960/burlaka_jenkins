@@ -20,7 +20,7 @@ http:
         "fio": {
           "firstName": "",
           "lastName": "ChangedLastName",
-          "secondName": "ChangedSecondtName"
+          "middleName": "ChangedSecondName"
         }
       }
   auth: inherit
@@ -29,6 +29,7 @@ runtime:
   scripts:
     - type: before-request
       code: |-
+        // Создание нового тестового пользователя
         const baseURL = bru.getEnvVar('baseUrl');
 
         const suffix = Math.random().toString(36).substring(2, 8);
@@ -55,11 +56,11 @@ runtime:
 
         if (resNew.status === 201) {
           const newId = resNew.data?.payload?.user?.id || resNew.data?.id || resNew.body?.payload?.user?.id;
-          if (!newId) throw new Error('It was impossible to get ID from response');
+          if (!newId) throw new Error('Невозможно извлечь ID из полученного response');
           
           bru.setVar('testUpdateUserId', newId);
         } else {
-          throw new Error(`Error creating user: status ${resNew.status}`);
+          throw new Error(`Ошибка создания тестового пользователя: статус ${resNew.status}`);
         }
     - type: tests
       code: |-
@@ -72,6 +73,7 @@ runtime:
             expect(body.status).to.equal("BAD_REQUEST");
         });
 
+        // 3. Очистка (Delete) — в самом конце, гарантированно
         const baseURL = bru.getEnvVar('baseUrl');
         const userId = bru.getVar('testUpdateUserId');
 
@@ -114,7 +116,7 @@ examples:
             "fio": {
               "firstName": "",
               "lastName": "",
-              "secondName": ""
+              "middleName": ""
             }
           }
     response:
@@ -137,7 +139,7 @@ examples:
                 "fio": {
                   "firstName": "",
                   "lastName": "",
-                  "secondName": ""
+                  "middleName": ""
                 }
               }
             }
@@ -151,7 +153,7 @@ docs: |
   - password — если передан, не может быть пустым после обрезки пробелов;
   сохраняется в виде BCrypt-хэша.
   - fio.firstName, fio.lastName — если переданы, не могут быть пустыми после обрезки пробелов; сохраняются обрезанными.
-  - fio.secondName — если передан, сохраняется как есть.
+  - fio.middleName — если передан, сохраняется как есть.
 
   Логин и email этим эндпоинтом не изменяются.
 

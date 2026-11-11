@@ -1,7 +1,7 @@
 info:
   name: Текущий пользователь
   type: http
-  seq: 1
+  seq: 5
   tags:
     - Аутентификация
 
@@ -43,7 +43,7 @@ examples:
                 "fio": {
                   "firstName": "",
                   "lastName": "",
-                  "secondName": ""
+                  "middleName": ""
                 }
               }
             }

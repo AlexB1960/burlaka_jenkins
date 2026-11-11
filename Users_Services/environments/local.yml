@@ -4,7 +4,7 @@ variables:
     value: http://127.0.0.1:8081/
     description: ""
   - name: regexLogin
-    value: ^[a-z0-9]{3,30}$
+    value: ^[a-z0-9]{3,50}$
     description: Регулярка для login
   - name: regexEmail
     value: ^[^\s@]+@[^\s@]+\.[^\s@]+$

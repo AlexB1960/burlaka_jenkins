@@ -20,7 +20,7 @@ http:
         "fio": {
           "firstName": "ChangedFirstName",
           "lastName": "ChangedLastName",
-          "secondName": "ChangedSecondtName"
+          "middleName": "ChangedSecondName"
         }
       }
   auth: inherit
@@ -63,7 +63,7 @@ examples:
             "fio": {
               "firstName": "",
               "lastName": "",
-              "secondName": ""
+              "middleName": ""
             }
           }
     response:
@@ -86,7 +86,7 @@ examples:
                 "fio": {
                   "firstName": "",
                   "lastName": "",
-                  "secondName": ""
+                  "middleName": ""
                 }
               }
             }
@@ -100,7 +100,7 @@ docs: |
   - password — если передан, не может быть пустым после обрезки пробелов;
   сохраняется в виде BCrypt-хэша.
   - fio.firstName, fio.lastName — если переданы, не могут быть пустыми после обрезки пробелов; сохраняются обрезанными.
-  - fio.secondName — если передан, сохраняется как есть.
+  - fio.middleName — если передан, сохраняется как есть.
 
   Логин и email этим эндпоинтом не изменяются.
 

@@ -19,7 +19,7 @@ http:
           "fio": {
             "firstName": "",
             "lastName": "",
-            "secondName": ""
+            "middleName": ""
           }
         }
       }
@@ -49,7 +49,7 @@ examples:
               "fio": {
                 "firstName": "",
                 "lastName": "",
-                "secondName": ""
+                "middleName": ""
               }
             }
           }
@@ -73,7 +73,7 @@ examples:
                 "fio": {
                   "firstName": "",
                   "lastName": "",
-                  "secondName": ""
+                  "middleName": ""
                 }
               }
             }
@@ -87,7 +87,7 @@ docs: |
   - password — обязателен. Хранится в виде BCrypt-хэша и в ответе не возвращается.
   - email — обязателен. Пробелы по краям обрезаются, проверяется формат и уникальность.
   - fio.firstName, fio.lastName — обязательны, не могут быть пустыми после обрезки пробелов. Сохраняются обрезанными.
-  - fio.secondName — необязателен.
+  - fio.middleName — необязателен.
 
   Пользователь создаётся со статусом INACTIVE.
 

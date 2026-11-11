@@ -7,7 +7,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/user?page=1&size=10"
+  url: "{{baseUrl}}/api/user"
   params:
     - name: page
       value: "1"
@@ -23,22 +23,24 @@ runtime:
       code: |-
         const baseURL = bru.getEnvVar('baseUrl');
 
+        // --- Хелпер для тестов (вне цикла) ---
         function assertStatus(expected, actual) {
-          test(`Registration with existing login: expected status ${expected}`, function() {
+          test(`Регистрация с существующим login: ожидаемый статус ${expected}`, function() {
             expect(actual).to.equal(expected);
           });
         }
 
+        //Получкение login первого в списке пользователя
         if (res.status === 200) {
           //const newId = res.data?.payload?.user?.id || res.data?.id || res.body?.payload?.user?.id;
-          //if (!newId) throw new Error('It was impossible to get ID from response');
+          //if (!newId) throw new Error('Невозможно извлечь ID из полученного response');
           const testLogin = res.data?.payload?.users[0]?.login || res.data?.login || res.body?.payload?.users[0]?.login;
-          if (!testLogin) throw new Error('It was impossible to get email from response');
+          if (!testLogin) throw new Error('Невозможно извлечь email из полученного response');
           
           //bru.setVar('testByEmailUserId', newId);
           bru.setVar('testUserLogin', testLogin);
         } else {
-          throw new Error(`Error when receiving user list: status ${res.status}`);
+          throw new Error(`Ошибка получения списка пользователей: статус ${res.status}`);
         }
 
         const userLogin = bru.getVar('testUserLogin');
@@ -50,15 +52,17 @@ runtime:
             fio: {
               firstName: "firstName",
               lastName: "lastName",
-              secondName: "secondName"
+              middleName: "secondName"
             }
           }
         };
+
 
         let actualStatus = null;
         let userId = null;
         let requestError = null;
 
+        // ---Отправка запроса на существующий email---
         try {
           const res = await bru.sendRequest({
             method: 'POST',
@@ -67,23 +71,27 @@ runtime:
             data: requestBody,
             timeout: 10000
           });
+          // Сюда попадаем только при статусе 2xx
           actualStatus = res.status;
           userId = res.data?.payload?.user?.id;
         } catch (err) {
+          // Сюда попадаем при статусе 400+
           requestError = err;
           actualStatus = err.response?.status || err.status || null;
         }
 
+        // --- Проверка статуса (функция assertStatus объявлена вне цикла)---
         assertStatus(400, actualStatus);
 
         if (actualStatus === 400) {
-          console.log(`✅ Test (registration with existing login) passed — received status ${actualStatus}`);
+          console.log(`✅ Тест (регистрация с существующим login) прошел — получен статус ${actualStatus}`);
         } else {
-          console.log(`❌ Test (registration with existing login) failed — expected status 400, received status ${actualStatus}`);
+          console.log(`❌ Тест (регистрация с существующим login) провален — ожидался статус 400, получен статус ${actualStatus}`);
         }
 
+        // --- Очистка: если сервер ошибочно создал пользователя ---
         if (userId) {
-          console.log(`⚠️ Wrong created user ID=${userId} is being deleted...`);
+          console.log(`⚠️ Ошибочно созданный пользователь ID=${userId} удаляется...`);
           try {
             const delRes = await bru.sendRequest({
               method: 'DELETE',
@@ -91,13 +99,13 @@ runtime:
               headers: { 'Content-Type': 'application/json' },
               timeout: 5000
             });
-            console.log(`🧹 User ${userId} is deleted (status ${delRes.status}).`);
+            console.log(`🧹 Пользователь ${userId} удален (статус ${delRes.status}).`);
           } catch (err) {
             const delStatus = err.response?.status || err.status || 'unknown';
             if (delStatus === 404) {
-              console.log(`🧹 User ${userId} has already been deleted (404).`);
+              console.log(`🧹 Пользователь ${userId} уже был удален (404).`);
             } else {
-              console.warn(`⚠️ User could not been deleted ${userId} (status ${delStatus}): ${err.message}`);
+              console.warn(`⚠️ Не удалось удалить пользователя ${userId} (статус ${delStatus}): ${err.message}`);
             }
           }
         }
@@ -136,8 +144,8 @@ examples:
             "status": "OK",
             "payload": {
               "page": 0,
-              "pageCount": 0,
-              "countOnPage": 0,
+              "totalPages": 0,
+              "pageSize": 0,
               "users": [
                 {
                   "id": "",
@@ -146,7 +154,7 @@ examples:
                   "fio": {
                     "firstName": "",
                     "lastName": "",
-                    "secondName": ""
+                    "middleName": ""
                   }
                 }
               ]
@@ -162,5 +170,5 @@ docs: |
 
   Ответы:
   - 200 — страница пользователей: в payload список users, номер запрошенной страницы page,
-  общее количество страниц pageCount и размер страницы countOnPage.
+  общее количество страниц totalPages и размер страницы pageSize.
   - 400 — page меньше 1.

@@ -2,8 +2,9 @@ name: stage
 variables:
   - name: baseUrl
     value: https://users.dev.practic.ordocrm.online
+    description: ""
   - name: regexLogin
-    value: ^[a-z0-9]{3,30}$
+    value: ^[a-z0-9]{3,50}$
     description: Регулярка для login
   - name: regexEmail
     value: ^[^\s@]+@[^\s@]+\.[^\s@]+$
