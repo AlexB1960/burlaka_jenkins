@@ -1,0 +1,126 @@
+info:
+  name: create_400_existedCode
+  type: http
+  seq: 15
+  tags:
+    - service-controller
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/services"
+  headers:
+    - name: requestID
+      value: ""
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "type": "SYSTEM",
+        "code": "{{existedCode}}",
+        "name": "TestService{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Создание нового тестового сервиса
+        const baseURL = bru.getEnvVar('baseUrl');
+
+        const suffix = Math.random().toString(36).substring(2, 8);
+        const serviceData = {
+          "type": "SYSTEM",
+          "code": "codeTestService" + suffix,
+          "name": "TestService" + suffix
+        };
+
+        const servNew = await bru.sendRequest({
+          method: 'POST',
+          url: `${baseURL}/api/v1/services`,
+          //headers: { 'Accept': '*/*' },
+          data: serviceData,
+          timeout: 10000
+        });
+
+        if (servNew.status === 200) {
+          const newCode = servNew.body?.data?.code || servNew.data?.data?.code;
+          if (!newCode) throw new Error('Невозможно извлечь ID из полученного response');
+          
+          bru.setVar('existedCode', newCode);
+        } else {
+          throw new Error(`Ошибка создания тестового сервиса: статус ${servNew.status}`);
+        }
+    - type: tests
+      code: |-
+        test("Status cod = 400", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("Status text = BAD_REQUEST", function () {
+            const body = res.getBody();
+            expect(body.status).to.equal("BAD_REQUEST");
+        });
+
+        bru.deleteVar('existedCode');
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v1/services"
+      method: POST
+      headers:
+        - name: requestID
+          value: ""
+          disabled: true
+      body:
+        type: json
+        data: |-
+          {
+            "type": "SYSTEM",
+            "code": "",
+            "name": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: "*/*"
+      body:
+        type: text
+        data: |-
+          {
+            "message": "",
+            "status": "SUCCESS",
+            "data": {
+              "id": "",
+              "type": "SYSTEM",
+              "code": "",
+              "name": "",
+              "releases": [
+                {
+                  "id": "",
+                  "major": 0,
+                  "minor": 0,
+                  "build": 0,
+                  "changelog": "",
+                  "releasedAt": "",
+                  "createdAt": "",
+                  "updatedAt": "",
+                  "version": ""
+                }
+              ],
+              "createdAt": "",
+              "updatedAt": ""
+            }
+          }

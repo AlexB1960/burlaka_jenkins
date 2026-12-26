@@ -1,0 +1,118 @@
+info:
+  name: read_200
+  type: http
+  seq: 2
+  tags:
+    - service-controller
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/services/:id"
+  headers:
+    - name: requestID
+      value: ""
+      disabled: true
+  params:
+    - name: id
+      value: "{{testServiceId}}"
+      type: path
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Создание нового тестового сервиса
+        const baseURL = bru.getEnvVar('baseUrl');
+
+        const suffix = Math.random().toString(36).substring(2, 8);
+        const serviceData = {
+          "type": "SYSTEM",
+          "code": "codeTestService" + suffix,
+          "name": "TestService" + suffix
+        };
+
+        const servNew = await bru.sendRequest({
+          method: 'POST',
+          url: `${baseURL}/api/v1/services`,
+          //headers: { 'Accept': '*/*' },
+          data: serviceData,
+          timeout: 10000
+        });
+
+        if (servNew.status === 200) {
+          const newId = servNew.body?.data?.id || servNew.data?.data?.id;
+          if (!newId) throw new Error('Невозможно извлечь ID из полученного response');
+          
+          bru.setVar('testServiceId', newId);
+        } else {
+          throw new Error(`Ошибка создания тестового сервиса: статус ${servNew.status}`);
+        }
+    - type: tests
+      code: |-
+        test("Status cod = 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Status text = SUCCESS", function () {
+            const body = res.getBody();
+            expect(body.status).to.equal("SUCCESS");
+        });
+
+        bru.deleteVar('testServiceId');
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v1/services/:id"
+      method: GET
+      headers:
+        - name: requestID
+          value: ""
+          disabled: true
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: "*/*"
+      body:
+        type: text
+        data: |-
+          {
+            "message": "",
+            "status": "SUCCESS",
+            "data": {
+              "id": "",
+              "type": "SYSTEM",
+              "code": "",
+              "name": "",
+              "releases": [
+                {
+                  "id": "",
+                  "major": 0,
+                  "minor": 0,
+                  "build": 0,
+                  "changelog": "",
+                  "releasedAt": "",
+                  "createdAt": "",
+                  "updatedAt": "",
+                  "version": ""
+                }
+              ],
+              "createdAt": "",
+              "updatedAt": ""
+            }
+          }

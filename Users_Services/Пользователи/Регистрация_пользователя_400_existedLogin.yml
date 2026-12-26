@@ -35,7 +35,7 @@ runtime:
           //const newId = res.data?.payload?.user?.id || res.data?.id || res.body?.payload?.user?.id;
           //if (!newId) throw new Error('Невозможно извлечь ID из полученного response');
           const testLogin = res.data?.payload?.users[0]?.login || res.data?.login || res.body?.payload?.users[0]?.login;
-          if (!testLogin) throw new Error('Невозможно извлечь email из полученного response');
+          if (!testLogin) throw new Error('Невозможно извлечь login из полученного response');
           
           //bru.setVar('testByEmailUserId', newId);
           bru.setVar('testUserLogin', testLogin);

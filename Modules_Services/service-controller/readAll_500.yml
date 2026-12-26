@@ -1,0 +1,140 @@
+info:
+  name: readAll_500
+  type: http
+  seq: 9
+  tags:
+    - service-controller
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/services?page=-1&size=20&type=ALL&sortBy=code&direction=asc"
+  headers:
+    - name: requestID
+      value: ""
+      disabled: true
+  params:
+    - name: page
+      value: "-1"
+      type: query
+    - name: size
+      value: "20"
+      type: query
+    - name: type
+      value: ALL
+      type: query
+    - name: sortBy
+      value: code
+      type: query
+    - name: direction
+      value: asc
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status cod = 500", function () {
+          expect(res.getStatus()).to.equal(500);
+        });
+
+        test("Message text = Internal server error", function () {
+          const body = res.getBody();
+          expect(body.message).to.equal("Internal server error");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v1/services"
+      method: GET
+      headers:
+        - name: requestID
+          value: ""
+          disabled: true
+      params:
+        - name: page
+          value: "0"
+          type: query
+        - name: size
+          value: "20"
+          type: query
+        - name: type
+          value: ALL
+          type: query
+        - name: sortBy
+          value: code
+          type: query
+        - name: direction
+          value: asc
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: "*/*"
+      body:
+        type: text
+        data: |-
+          {
+            "message": "",
+            "status": "SUCCESS",
+            "data": {
+              "totalElements": 0,
+              "totalPages": 0,
+              "pageable": {
+                "pageNumber": 0,
+                "paged": false,
+                "pageSize": 0,
+                "unpaged": false,
+                "offset": 0,
+                "sort": [
+                  {
+                    "direction": "",
+                    "nullHandling": "",
+                    "ascending": false,
+                    "property": "",
+                    "ignoreCase": false
+                  }
+                ]
+              },
+              "numberOfElements": 0,
+              "size": 0,
+              "content": [
+                {
+                  "serviceId": "",
+                  "releaseId": "",
+                  "releasedAt": "",
+                  "major": 0,
+                  "minor": 0,
+                  "build": 0,
+                  "changelog": "",
+                  "code": "",
+                  "name": "",
+                  "type": ""
+                }
+              ],
+              "number": 0,
+              "sort": [
+                {
+                  "direction": "",
+                  "nullHandling": "",
+                  "ascending": false,
+                  "property": "",
+                  "ignoreCase": false
+                }
+              ],
+              "first": false,
+              "last": false,
+              "empty": false
+            }
+          }

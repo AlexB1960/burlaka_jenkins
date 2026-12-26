@@ -1,0 +1,163 @@
+info:
+  name: Вход_в_систему_403_INACTIVE
+  type: http
+  seq: 13
+  tags:
+    - Аутентификация
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "login": "{{loginTestUser}}",
+        "password": "passwordTestUser"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Создание нового тестового пользователя
+        const baseURL = bru.getEnvVar('baseUrl');
+
+        const suffix = Math.random().toString(36).substring(2, 8);
+        const userData = {
+          "user": {
+            "login": "testLogin" + suffix,
+            "password": "passwordTestUser",
+            "email": "test" + suffix + "@mail.ru",
+            "fio": {
+              "firstName": "testName_ByAuth",
+              "lastName": "testLastname_ByAuth",
+              "middleName": "testSecondname_ByAuth"
+            }
+          }
+        };
+
+        const resNew = await bru.sendRequest({
+          method: 'POST',
+          url: `${baseURL}/api/user/register`,
+          headers: { 'Content-Type': 'application/json' },
+          data: userData,
+          timeout: 10000
+        });
+
+        if (resNew.status === 201) {
+          const newId = resNew.data?.payload?.user?.id || resNew.data?.id || resNew.body?.payload?.user?.id;
+          if (!newId) throw new Error('Невозможно извлечь ID из полученного response');
+          const newLogin = resNew.data?.payload?.user?.login || resNew.data?.login || resNew.body?.payload?.user?.login;
+          if (!newLogin) throw new Error('Невозможно извлечь Login из полученного response');
+          
+          bru.setVar('testByAuthUserId', newId);
+          bru.setVar('loginTestUser', newLogin);
+        } else {
+          throw new Error(`Ошибка создания тестового пользователя: статус ${resNew.status}`);
+        }
+    - type: tests
+      code: |-
+        test("Status cod = 403", function () {
+          expect(res.getStatus()).to.equal(403);
+        });
+
+        test("Status text = FORBIDDEN", function () {
+            const body = res.getBody();
+            expect(body.status).to.equal("FORBIDDEN");
+        });
+
+        test("Message text = Forbidden: User account is not active", function () {
+            const body = res.getBody();
+            expect(body.message).to.equal("Forbidden: User account is not active");
+        });
+
+        // Удаление тестового пользователя
+        const baseURL = bru.getEnvVar('baseUrl');
+        const userId = bru.getVar('testByAuthUserId');
+
+        if (!userId) {
+          console.log('⚠️ Post-response: Не найден testUserId. Возможно, что не сработал Pre-request.');
+          return;
+        }
+
+        try {
+          const deleteRes = await bru.sendRequest({
+            method: 'DELETE',
+            url: `${baseURL}/api/user/${userId}`,
+            headers: { 'Content-Type': 'application/json' },
+            timeout: 5000
+          });
+
+          if ([200, 204].includes(deleteRes.status)) {
+            bru.deleteVar('testByIdUserId');
+            bru.deleteVar('loginTestUser');
+          } else if (deleteRes.status === 404) {
+            console.warn(`⚠️ Пользователь ${userId} не найден (Возможно, он был удален раньше).`);
+          } else {
+            console.warn(`⚠️ Сервер вернул статус ${deleteRes.status} при удалении.`);
+          }
+        } catch (err) {
+          console.error(`💥 Критическая ошибка при удалении: ${err.message}`);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/auth/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "login": "",
+            "password": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: "*/*"
+      body:
+        type: text
+        data: |-
+          {
+            "message": "",
+            "status": "OK",
+            "payload": {
+              "accessToken": {
+                "value": ""
+              },
+              "refreshToken": {
+                "value": ""
+              }
+            }
+          }
+
+docs: |
+  Проверяет логин и пароль и возвращает пару токенов.
+
+  Требования к полям:
+  - login — обязателен. Пробелы по краям обрезаются, регистр не важен.
+  - password — обязателен.
+
+  Ограничение перебора: не более 5 неудачных попыток за 15 минут на логин, после чего вход отклоняется до истечения окна. Попытки для несуществующих логинов учитываются так же, как для существующих.
+
+  Ответы:
+  - 200 — вход выполнен; в payload accessToken (JWT, RS256, 15 минут) и
+  refreshToken (256 бит случайности, 30 дней).
+  - 401 — неверные логин или пароль, а также исчерпанный лимит попыток.
+  Ответ во всех этих случаях одинаковый, чтобы по нему нельзя было
+  определить, существует ли аккаунт.
+  - 403 — учётные данные верны, но аккаунт не активен (статус INACTIVE
+  или BANNED).

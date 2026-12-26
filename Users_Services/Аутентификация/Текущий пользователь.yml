@@ -1,14 +1,13 @@
 info:
   name: Текущий пользователь
   type: http
-  seq: 5
+  seq: 15
   tags:
     - Аутентификация
 
 http:
   method: GET
   url: "{{baseUrl}}/api/auth/me"
-  auth: inherit
 
 settings:
   encodeUrl: true

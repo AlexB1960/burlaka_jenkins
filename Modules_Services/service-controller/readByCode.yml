@@ -1,7 +1,7 @@
 info:
   name: readByCode
   type: http
-  seq: 5
+  seq: 16
   tags:
     - service-controller
 
